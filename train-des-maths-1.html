@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Le Train des Maths</title>
+<style>
+  :root{
+    --ink:#2d1b4e;
+    --bg:#2d1b4e;
+    --card:#ffffff;
+    --mint:#27b88a;
+    --amber:#ffb400;
+    --coral:#ea5b4a;
+    --sky:#ece6fa;
+    --wrong:#d93636;
+    color-scheme: light;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; min-height:100vh; background:var(--bg);
+    font-family:"Trebuchet MS","Arial Rounded MT Bold",Verdana,sans-serif;
+    color:var(--ink); display:flex; justify-content:center; padding:16px;
+  }
+  main{width:100%; max-width:560px}
+  h1{margin:0 0 4px; font-size:1.9rem; color:var(--amber); text-align:center; line-height:1.15}
+  .sub{margin:0 0 16px; text-align:center; color:#ddd3f3}
+  .card{background:var(--card); border-radius:22px; padding:20px; box-shadow:0 6px 0 rgba(0,0,0,.3)}
+  .hidden{display:none !important}
+
+  .hero{display:flex; justify-content:center; margin:2px 0 10px; font-size:4.5rem; line-height:1}
+  label{display:block; font-weight:bold; margin-bottom:6px}
+  input[type=text]{
+    width:100%; font:inherit; font-size:1.1rem; padding:12px 14px;
+    border:3px solid var(--sky); border-radius:14px; color:var(--ink);
+  }
+  input[type=text]:focus{outline:3px solid var(--amber); border-color:var(--ink)}
+  .rules{margin:14px 0 0; padding-left:20px; line-height:1.6}
+  .btn{
+    display:block; width:100%; margin-top:16px; font:inherit; font-size:1.2rem; font-weight:bold;
+    background:var(--amber); color:var(--ink); border:0; border-radius:16px; padding:14px;
+    box-shadow:0 5px 0 #b37e00; cursor:pointer;
+  }
+  .btn:active{transform:translateY(3px); box-shadow:0 2px 0 #b37e00}
+  .btn:focus-visible{outline:4px solid var(--mint); outline-offset:3px}
+
+  .hud{display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; color:#fff; font-weight:bold}
+  .pill{background:rgba(255,255,255,.16); border-radius:999px; padding:6px 14px}
+  .track{position:relative; height:12px; background:rgba(255,255,255,.2); border-radius:8px; margin:8px 34px 18px 8px}
+  .fill{height:100%; width:0; background:var(--mint); border-radius:8px; transition:width .4s}
+  .train{position:absolute; top:-14px; left:0; font-size:1.5rem; transition:left .4s; transform:translateX(-50%)}
+  .goal{position:absolute; top:-16px; right:-30px; font-size:1.6rem}
+
+  .qtype{font-weight:bold; color:#a8341f; margin:0 0 6px}
+  .question{font-size:1.25rem; font-weight:bold; margin:0 0 12px; line-height:1.4}
+  .visual{display:flex; justify-content:center; margin:6px 0 14px}
+  .frac{display:inline-flex; flex-direction:column; align-items:center; vertical-align:middle; margin:0 4px; line-height:1.05; font-weight:bold}
+  .frac span:first-child{border-bottom:3px solid currentColor; padding:0 6px 2px}
+  .frac span:last-child{padding:2px 6px 0}
+
+  .options{display:grid; grid-template-columns:1fr 1fr; gap:10px}
+  .opt{
+    font:inherit; font-size:1.2rem; font-weight:bold; color:var(--ink);
+    background:var(--sky); border:3px solid transparent; border-radius:16px;
+    padding:14px 8px; min-height:64px; cursor:pointer; box-shadow:0 4px 0 #c6baea;
+  }
+  .opt:focus-visible{outline:4px solid var(--amber); outline-offset:2px}
+  .opt:active:not(:disabled){transform:translateY(3px); box-shadow:0 1px 0 #c6baea}
+  .opt.right{background:#c9f2e4; border-color:var(--mint)}
+  .opt.bad{background:#ffd5d0; border-color:var(--wrong)}
+  .opt:disabled{cursor:default}
+
+  .feedback{margin-top:14px; padding:12px 14px; border-radius:14px; font-size:1.05rem; line-height:1.5}
+  .feedback.good{background:#dcf5ec; border-left:6px solid var(--mint)}
+  .feedback.nope{background:#ffe9e6; border-left:6px solid var(--wrong)}
+  .feedback b{display:block; font-size:1.2rem; margin-bottom:2px}
+
+  .big{font-size:3rem; font-weight:bold; text-align:center; margin:4px 0}
+  .stars{font-size:2.4rem; text-align:center; letter-spacing:4px}
+  .msg{text-align:center; font-size:1.15rem; line-height:1.5}
+  .recap{display:flex; justify-content:center; gap:8px; flex-wrap:wrap; margin-top:12px}
+  .recap .pill{font-size:.95rem; padding:4px 10px}
+
+  .snd{background:rgba(255,255,255,.16); border:0; color:#fff; font-size:1.1rem; border-radius:999px; padding:6px 12px; cursor:pointer}
+  .snd:focus-visible{outline:3px solid var(--amber)}
+
+  .err{color:var(--wrong); font-weight:bold; margin:6px 0 0}
+  .status{margin:12px 0 0; padding:10px 12px; border-radius:12px; background:var(--sky); text-align:center; line-height:1.4}
+  .status.ok{background:#dcf5ec}
+  .status.warn{background:#fff0d1}
+  a.btn{text-align:center; text-decoration:none}
+  .tlink{display:block; margin:16px auto 0; background:none; border:0; color:#6b5a8e; font:inherit; font-size:.95rem; text-decoration:underline; cursor:pointer}
+  .pinrow{display:flex; gap:8px; margin-top:10px}
+  .pinrow input{flex:1; min-width:0; font:inherit; font-size:1.1rem; padding:10px 12px; border:3px solid var(--sky); border-radius:14px; color:var(--ink)}
+  .pinrow button{font:inherit; font-weight:bold; border:0; border-radius:14px; padding:0 18px; background:var(--ink); color:#fff; cursor:pointer}
+  table.res{width:100%; border-collapse:collapse; margin-top:12px}
+  table.res th, table.res td{text-align:left; padding:8px 6px; border-bottom:2px solid var(--sky)}
+  table.res th{font-size:.85rem; color:#6b5a8e}
+  table.res td.n{font-weight:bold}
+  table.res small{display:block; font-weight:normal; color:#6b5a8e}
+  .trow{display:flex; gap:8px; flex-wrap:wrap; margin-top:12px}
+  .trow .btn{margin-top:0; flex:1 1 140px; font-size:1rem; padding:10px}
+  .btn.alt{background:#fff; color:var(--ink); border:3px solid var(--ink); box-shadow:0 4px 0 rgba(45,27,78,.25)}
+  textarea.csv{width:100%; height:120px; margin-top:10px; font:inherit; font-size:.9rem; border:3px solid var(--sky); border-radius:12px; padding:8px}
+
+  .party{position:fixed; inset:0; pointer-events:none; display:flex; flex-direction:column; align-items:center; justify-content:center; z-index:50; overflow:hidden}
+  .party .face{font-size:7rem; line-height:1; filter:drop-shadow(0 6px 0 rgba(0,0,0,.25)); animation:faceIn .9s cubic-bezier(.3,1.6,.5,1) both}
+  .party .cheer{margin-top:8px; background:var(--amber); color:var(--ink); font-weight:bold; font-size:1.6rem; padding:8px 20px; border-radius:999px; box-shadow:0 4px 0 #b37e00; animation:faceIn .9s .1s cubic-bezier(.3,1.6,.5,1) both}
+  .confetti{position:absolute; top:-18px; width:10px; height:16px; border-radius:2px; animation:fall 1.7s ease-in forwards}
+  @keyframes faceIn{0%{transform:scale(0) rotate(-20deg);opacity:0}60%{transform:scale(1.2) rotate(8deg);opacity:1}100%{transform:scale(1) rotate(0)}}
+  @keyframes fall{to{transform:translate(var(--dx),105vh) rotate(var(--rot))}}
+  @keyframes partyFade{0%,70%{opacity:1}100%{opacity:0}}
+
+  @keyframes pop{0%{transform:scale(.6)}60%{transform:scale(1.12)}100%{transform:scale(1)}}
+  .stars span{display:inline-block; animation:pop .5s ease-out backwards}
+  .stars span:nth-child(2){animation-delay:.15s} .stars span:nth-child(3){animation-delay:.3s}
+  @media (prefers-reduced-motion: reduce){ .stars span{animation:none} .fill,.train{transition:none} .party .face,.party .cheer{animation:none} .confetti{display:none} }
+  @media (max-width:380px){ .options{grid-template-columns:1fr} h1{font-size:1.6rem} }
+</style>
+</head>
+<body>
+<main>
+  <h1>🚂 Le Train des Maths</h1>
+  <p class="sub">Réponds juste pour faire avancer le train jusqu'à la gare !</p>
+
+  <section id="start" class="card">
+    <div class="hero" aria-hidden="true">🚂</div>
+    <label for="name">Ton prénom</label>
+    <input id="name" type="text" maxlength="20" placeholder="Écris ton prénom" autocomplete="off">
+    <p class="err hidden" id="nameErr">Écris ton prénom pour commencer (au moins 2 lettres).</p>
+    <ul class="rules">
+      <li>15 questions : divisibilité par 2, par 5 et par 10, et fractions</li>
+      <li>Bonne réponse = 10 points</li>
+      <li>3 bonnes réponses de suite = 5 points bonus !</li>
+      <li>Après chaque question, une explication t'aide à comprendre.</li>
+      <li>Ton prénom et ton score sont envoyés à ton enseignant(e).</li>
+    </ul>
+    <button class="btn" id="go">En voiture !</button>
+    <button class="tlink" id="tOpen" type="button">🔒 Espace enseignant</button>
+    <div class="hidden" id="pinRow">
+      <div class="pinrow">
+        <input id="pin" type="password" inputmode="numeric" placeholder="Code" autocomplete="off" aria-label="Code enseignant">
+        <button id="pinGo" type="button">OK</button>
+      </div>
+      <p class="err hidden" id="pinErr">Code incorrect.</p>
+    </div>
+  </section>
+
+  <section id="game" class="hidden">
+    <div class="hud">
+      <span class="pill" id="hudQ">Question 1 / 15</span>
+      <span class="pill" id="hudS">⭐ 0 points</span>
+      <button class="snd" id="snd" aria-pressed="true" aria-label="Son activé">🔊</button>
+    </div>
+    <div class="track" aria-hidden="true">
+      <div class="fill" id="fill"></div>
+      <div class="train" id="train">🚂</div>
+      <div class="goal">🏁</div>
+    </div>
+    <div class="card">
+      <p class="qtype" id="qtype"></p>
+      <p class="question" id="qtext"></p>
+      <div class="visual" id="qvis"></div>
+      <div class="options" id="opts"></div>
+      <div id="fb" class="feedback hidden" role="status" aria-live="polite"></div>
+      <button class="btn hidden" id="next">Question suivante</button>
+    </div>
+  </section>
+
+  <section id="end" class="card hidden">
+    <div class="hero" aria-hidden="true" id="endIcon">🏁</div>
+    <p class="msg" id="endName"></p>
+    <div class="stars" id="endStars" aria-hidden="true"></div>
+    <div class="big" id="endScore"></div>
+    <p class="msg" id="endMsg"></p>
+    <div class="recap" id="recap"></div>
+    <div class="status" id="saveStatus" role="status" aria-live="polite"></div>
+    <a class="btn alt" id="wa" target="_blank" rel="noopener">📲 Envoyer mon résultat par WhatsApp</a>
+    <button class="btn" id="again">Rejouer</button>
+  </section>
+
+  <section id="teacher" class="card hidden">
+    <h2 style="margin:0 0 4px">📋 Résultats des élèves</h2>
+    <p id="tInfo" style="margin:0; line-height:1.5"></p>
+    <div id="tBody" style="overflow-x:auto"></div>
+    <textarea class="csv hidden" id="tCsv" readonly aria-label="Résultats à copier"></textarea>
+    <div class="trow">
+      <button class="btn" id="tRefresh" type="button">🔄 Actualiser</button>
+      <button class="btn alt" id="tCopy" type="button">📋 Copier (Excel)</button>
+    </div>
+    <div class="trow">
+      <button class="btn alt" id="tClear" type="button">🗑️ Effacer les résultats</button>
+      <button class="btn alt" id="tBack" type="button">← Retour</button>
+    </div>
+  </section>
+</main>
+
+<div id="party" class="party hidden" aria-hidden="true"></div>
+
+<script>
+const INK = '#2d1b4e';
+
+/* Disque partagé en n parts, k colorées */
+function pie(n, k, size){
+  size = size || 140;
+  const r = size/2 - 4, c = size/2;
+  let s = '<svg width="'+size+'" height="'+size+'" viewBox="0 0 '+size+' '+size+'" role="img" aria-label="Disque partagé en '+n+' parts égales dont '+k+' colorées">';
+  for(let i=0;i<n;i++){
+    const a0 = (i/n)*2*Math.PI - Math.PI/2, a1 = ((i+1)/n)*2*Math.PI - Math.PI/2;
+    const x0 = c + r*Math.cos(a0), y0 = c + r*Math.sin(a0);
+    const x1 = c + r*Math.cos(a1), y1 = c + r*Math.sin(a1);
+    const large = (a1-a0) > Math.PI ? 1 : 0;
+    s += '<path d="M'+c+' '+c+' L'+x0.toFixed(2)+' '+y0.toFixed(2)+' A'+r+' '+r+' 0 '+large+' 1 '+x1.toFixed(2)+' '+y1.toFixed(2)+' Z" fill="'+(i<k?'#ea5b4a':'#ffffff')+'" stroke="'+INK+'" stroke-width="3" stroke-linejoin="round"/>';
+  }
+  return s + '</svg>';
+}
+
+/* Quadrillage rows x cols, k cases colorées (ligne par ligne) */
+function grid(rows, cols, k, color, cell){
+  cell = cell || 40;
+  const w = cols*cell, h = rows*cell;
+  let s = '<svg width="'+w+'" height="'+h+'" viewBox="-2 -2 '+(w+4)+' '+(h+4)+'" role="img" aria-label="Figure partagée en '+(rows*cols)+' parts égales dont '+k+' colorées">';
+  for(let i=0;i<rows*cols;i++){
+    const r = Math.floor(i/cols), c = i % cols;
+    s += '<rect x="'+(c*cell)+'" y="'+(r*cell)+'" width="'+cell+'" height="'+cell+'" fill="'+(i<k?(color||'#27b88a'):'#ffffff')+'" stroke="'+INK+'" stroke-width="3"/>';
+  }
+  return s + '</svg>';
+}
+
+function f(a,b){ return '<span class="frac"><span>'+a+'</span><span>'+b+'</span></span>'; }
+
+const QUESTIONS = [
+  /* ---------- Chapitre 2 : divisibilité par 2 ---------- */
+  { type:'Divisibilité par 2', text:'Quel nombre est divisible par 2 ?',
+    opts:['523','148','37','1095'], ans:1,
+    why:'Un nombre est divisible par 2 si son chiffre des unités est 0, 2, 4, 6 ou 8. 148 se termine par 8.' },
+
+  { type:'Divisibilité par 2', text:'Un nombre divisible par 2 est appelé un nombre ...',
+    opts:['pair','impair','premier','décimal'], ans:0,
+    why:'Un nombre divisible par 2 est un nombre pair. Un nombre non divisible par 2 est un nombre impair.' },
+
+  { type:'Divisibilité par 2', text:'Quel nombre est impair ?',
+    opts:['420','286','827','64'], ans:2,
+    why:'827 se termine par 7 : ce n\'est pas 0, 2, 4, 6 ou 8. Il n\'est donc pas divisible par 2, c\'est un nombre impair.' },
+
+  { type:'Divisibilité par 2', text:'Quel chiffre ne convient PAS pour remplacer le • afin que 59• soit divisible par 2 ?',
+    opts:['0','2','5','8'], ans:2,
+    why:'Le nombre doit se terminer par 0, 2, 4, 6 ou 8. 590, 592 et 598 sont divisibles par 2, mais pas 595.' },
+
+  { type:'Divisibilité par 2', text:'Le double d\'un nombre est toujours un nombre ...',
+    opts:['pair','impair','divisible par 5','divisible par 10'], ans:0,
+    why:'Le double de 7 est 14, le double de 9 est 18, le double de 15 est 30 : le chiffre des unités est toujours 0, 2, 4, 6 ou 8. Le double d\'un nombre est donc pair.' },
+
+  /* ---------- Chapitre 3 : divisibilité par 5 et par 10 ---------- */
+  { type:'Divisibilité par 5', text:'Quel nombre est divisible par 5 ?',
+    opts:['53','551','3215','94'], ans:2,
+    why:'Un nombre est divisible par 5 si son chiffre des unités est 0 ou 5. 3215 se termine par 5.' },
+
+  { type:'Divisibilité par 5', text:'Pour qu\'un nombre soit divisible par 5, son chiffre des unités doit être ...',
+    opts:['0 ou 5','0 ou 2','0 seulement','5 seulement'], ans:0,
+    why:'La règle de la divisibilité par 5 : le chiffre des unités est 0 ou 5.' },
+
+  { type:'Divisibilité par 10', text:'Quel nombre est divisible par 10 ?',
+    opts:['2570','2575','48352','83105'], ans:0,
+    why:'Un nombre est divisible par 10 si son chiffre des unités est 0. 2570 se termine par 0.' },
+
+  { type:'Divisibilité par 10', text:'Quel chiffre faut-il écrire à la place du • pour que 937• soit divisible par 10 ?',
+    opts:['0','5','7','9'], ans:0,
+    why:'Pour être divisible par 10, le nombre doit se terminer par 0. On obtient 9370. (Avec 5, le nombre 9375 est divisible par 5, mais pas par 10.)' },
+
+  { type:'Divisible par 5, pas par 10', text:'Quel nombre est divisible par 5 mais PAS par 10 ?',
+    opts:['135','360','90','1380'], ans:0,
+    why:'135 se termine par 5 : il est divisible par 5, mais pas par 10 (il ne se termine pas par 0). Les autres se terminent par 0 : ils sont divisibles par 5 et par 10.' },
+
+  /* ---------- Chapitre 13 : fractions ---------- */
+  { type:'Lire une fraction', text:'Écris la fraction qui correspond à la partie colorée.',
+    vis: pie(6,4),
+    opts:['4/6','2/6','4/2','6/4'], ans:0,
+    why:'Le disque est partagé en 6 parts égales (dénominateur 6) et 4 parts sont colorées (numérateur 4). La fraction est 4/6.' },
+
+  { type:'Lire une fraction', text:'Écris la fraction qui correspond à la partie colorée.',
+    vis: grid(3,3,5),
+    opts:['5/9','4/9','5/4','9/5'], ans:0,
+    why:'La figure est partagée en 9 parts égales et 5 sont colorées. La fraction est 5/9.' },
+
+  { type:'Écriture littérale', text:'Comment lit-on la fraction 3/4 ?',
+    opts:['Trois quarts','Quatre tiers','Trois tiers','Un quart'], ans:0,
+    why:'Le numérateur 3 se lit « trois » et le dénominateur 4 se lit « quarts » : trois quarts.' },
+
+  { type:'Écriture en chiffres', text:'Écris sous la forme d\'une fraction : six dixièmes',
+    opts:['6/10','10/6','1/10','6/16'], ans:0,
+    why:'« Six » est le numérateur : 6. « Dixièmes » indique le dénominateur : 10. Six dixièmes = 6/10.' },
+
+  { type:'Le vocabulaire', text:'Dans la fraction 5/7, comment s\'appelle le nombre 7 ?',
+    opts:['Le numérateur','Le dénominateur','Le quotient','Le reste'], ans:1,
+    why:'Le nombre du bas est le dénominateur : il indique en combien de parts égales le tout est partagé. Le nombre du haut (5) est le numérateur.' }
+];
+const N = QUESTIONS.length;
+
+const $ = id => document.getElementById(id);
+let idx, score, streak, results, playerName, locked;
+
+/* ---------- Son : applaudissements générés (aucun fichier externe) ---------- */
+let audioCtx = null, soundOn = true;
+
+function initAudio(){
+  try{
+    if(!audioCtx){
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if(AC) audioCtx = new AC();
+    }
+    if(audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+  }catch(e){}
+}
+
+function clap(t, vol){
+  const len = Math.floor(audioCtx.sampleRate * 0.12);
+  const buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+  const d = buf.getChannelData(0);
+  for(let i=0;i<len;i++) d[i] = (Math.random()*2-1) * Math.pow(1 - i/len, 3);
+  const src = audioCtx.createBufferSource(); src.buffer = buf;
+  const bp = audioCtx.createBiquadFilter();
+  bp.type = 'bandpass'; bp.frequency.value = 1200 + Math.random()*2400; bp.Q.value = 0.8;
+  const g = audioCtx.createGain();
+  g.gain.setValueAtTime(vol, t);
+  g.gain.exponentialRampToValueAtTime(0.001, t + 0.12);
+  src.connect(bp); bp.connect(g); g.connect(audioCtx.destination);
+  src.start(t);
+}
+
+function tone(freq, t, dur, vol){
+  const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+  o.type = 'triangle'; o.frequency.value = freq;
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(vol, t + 0.02);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g); g.connect(audioCtx.destination);
+  o.start(t); o.stop(t + dur + 0.05);
+}
+
+function applause(big){
+  if(!soundOn || !audioCtx) return;
+  try{
+    const now = audioCtx.currentTime + 0.02;
+    const dur = big ? 2.0 : 1.3;
+    const count = big ? 64 : 36;
+    for(let i=0;i<count;i++){
+      const x = Math.random();
+      clap(now + x*dur, 0.12 + 0.35*Math.random()*(0.4 + 0.6*Math.sin(Math.PI*x)));
+    }
+    // petite mélodie joyeuse
+    const notes = big ? [523.25, 659.25, 783.99, 1046.5] : [523.25, 659.25, 783.99];
+    notes.forEach((fq, k) => tone(fq, now + k*0.11, 0.28, 0.12));
+  }catch(e){}
+}
+
+/* ---------- Célébration : visage joyeux + confettis ---------- */
+const FACES = ['😄','🥳','🤩','😍','😁','🥰'];
+const CHEERS = ['Bravo !','Super !','Génial !','Bien joué !','Excellent !'];
+const PARTY_COLORS = ['#ffb400','#27b88a','#ea5b4a','#7c5cff','#2aa7ff','#ff6fb1'];
+let partyTimer;
+
+function celebrate(streakCount){
+  const big = streakCount >= 3;
+  const p = $('party');
+  const face = big ? '🤩' : FACES[Math.floor(Math.random()*FACES.length)];
+  const label = big ? '🔥 ' + streakCount + ' de suite !' : CHEERS[Math.floor(Math.random()*CHEERS.length)];
+  p.innerHTML = '<div class="face">' + face + '</div><div class="cheer">' + label + '</div>';
+  const n = big ? 50 : 30;
+  for(let i=0;i<n;i++){
+    const s = document.createElement('span');
+    s.className = 'confetti';
+    s.style.left = (Math.random()*100) + '%';
+    s.style.background = PARTY_COLORS[Math.floor(Math.random()*PARTY_COLORS.length)];
+    s.style.animationDelay = (Math.random()*0.35) + 's';
+    s.style.setProperty('--dx', (Math.random()*160 - 80) + 'px');
+    s.style.setProperty('--rot', (Math.random()*720 - 360) + 'deg');
+    p.appendChild(s);
+  }
+  const ms = big ? 2200 : 1600;
+  p.classList.remove('hidden');
+  p.style.animation = 'none'; void p.offsetWidth;
+  p.style.animation = 'partyFade ' + ms + 'ms forwards';
+  clearTimeout(partyTimer);
+  partyTimer = setTimeout(() => { p.classList.add('hidden'); p.innerHTML = ''; }, ms);
+  initAudio();
+  applause(big);
+}
+
+/* ---------- Encouragement doux après une erreur (sans confettis) ---------- */
+const KIND_FACES = ['🤗','💪','🙂','🤔'];
+const KIND_MSGS = ['Courage !','Tu vas y arriver !','Continue !','Pas grave !'];
+
+function encourage(){
+  const p = $('party');
+  const face = KIND_FACES[Math.floor(Math.random()*KIND_FACES.length)];
+  const label = KIND_MSGS[Math.floor(Math.random()*KIND_MSGS.length)];
+  p.innerHTML = '<div class="face">' + face + '</div><div class="cheer" style="background:#d9ccf5">' + label + '</div>';
+  const ms = 1300;
+  p.classList.remove('hidden');
+  p.style.animation = 'none'; void p.offsetWidth;
+  p.style.animation = 'partyFade ' + ms + 'ms forwards';
+  clearTimeout(partyTimer);
+  partyTimer = setTimeout(() => { p.classList.add('hidden'); p.innerHTML = ''; }, ms);
+  initAudio();
+  if(soundOn && audioCtx){
+    try{
+      const now = audioCtx.currentTime + 0.02;
+      tone(330, now, 0.3, 0.09);
+      tone(392, now + 0.18, 0.4, 0.09);
+    }catch(e){}
+  }
+}
+
+function show(id){ ['start','game','end','teacher'].forEach(s => $(s).classList.toggle('hidden', s !== id)); }
+function fracify(str){ return str.replace(/(\d+)\/(\d+)/g, (m,a,b) => f(a,b)); }
+function shuffle(a){
+  const x = a.slice();
+  for(let i=x.length-1;i>0;i--){ const j = Math.floor(Math.random()*(i+1)); [x[i],x[j]] = [x[j],x[i]]; }
+  return x;
+}
+function setProgress(done){
+  const p = Math.round((done / N) * 100);
+  $('fill').style.width = p + '%';
+  $('train').style.left = Math.max(2, Math.min(98, p)) + '%';
+}
+
+function startGame(){
+  const nm = ($('name').value || '').trim();
+  if(nm.length < 2){ $('nameErr').classList.remove('hidden'); $('name').focus(); return; }
+  $('nameErr').classList.add('hidden');
+  initAudio();
+  playerName = nm;
+  idx = 0; score = 0; streak = 0; results = []; locked = false;
+  show('game'); render();
+}
+
+function render(){
+  const q = QUESTIONS[idx];
+  locked = false;
+  $('hudQ').textContent = 'Question ' + (idx+1) + ' / ' + N;
+  $('hudS').textContent = '⭐ ' + score + ' points';
+  $('qtype').textContent = q.type;
+  $('qtext').innerHTML = fracify(q.text);
+  $('qvis').innerHTML = q.vis || '';
+  $('fb').classList.add('hidden');
+  $('next').classList.add('hidden');
+
+  $('opts').innerHTML = '';
+  shuffle(q.opts.map((_,i)=>i)).forEach(o => {
+    const b = document.createElement('button');
+    b.className = 'opt';
+    b.innerHTML = fracify(q.opts[o]);
+    b.dataset.i = o;
+    b.addEventListener('click', () => answer(o, b));
+    $('opts').appendChild(b);
+  });
+  setProgress(idx);
+}
+
+function answer(i, btn){
+  if(locked) return; locked = true;
+  const q = QUESTIONS[idx];
+  const ok = i === q.ans;
+  document.querySelectorAll('.opt').forEach(b => {
+    b.disabled = true;
+    if(+b.dataset.i === q.ans) b.classList.add('right');
+  });
+  const fb = $('fb');
+  if(ok){
+    streak++; let gain = 10, bonus = '';
+    if(streak >= 3){ gain += 5; bonus = ' (+5 bonus : ' + streak + ' de suite !)'; }
+    score += gain; results[idx] = true;
+    fb.className = 'feedback good';
+    fb.innerHTML = '<b>🎉 Bravo ! +' + gain + ' points' + bonus + '</b>' + fracify(q.why);
+    celebrate(streak);
+  } else {
+    streak = 0; results[idx] = false;
+    btn.classList.add('bad');
+    fb.className = 'feedback nope';
+    fb.innerHTML = '<b>😅 Pas tout à fait !</b>' + fracify(q.why);
+    encourage();
+  }
+  $('hudS').textContent = '⭐ ' + score + ' points';
+  setProgress(idx + 1);
+  $('next').textContent = idx === N - 1 ? 'Voir mon résultat' : 'Question suivante';
+  $('next').classList.remove('hidden');
+  $('next').focus();
+}
+
+function nextQ(){
+  idx++;
+  if(idx >= N) return finish();
+  render();
+}
+
+function finish(){
+  const good = results.filter(Boolean).length;
+  let stars, msg, icon;
+  if(good >= 14){ stars = 3; icon = '🏆'; msg = 'Arrivée parfaite ! Tu es un vrai champion des maths !'; }
+  else if(good >= 11){ stars = 3; icon = '🏁'; msg = 'Excellent travail ! Tu maîtrises très bien ces leçons.'; }
+  else if(good >= 8){ stars = 2; icon = '🚂'; msg = 'Très bien ! Encore un petit effort pour arriver au sommet.'; }
+  else if(good >= 5){ stars = 1; icon = '🚉'; msg = 'Bon début ! Relis tes leçons et rejoue pour progresser.'; }
+  else { stars = 1; icon = '🛤️'; msg = 'Courage ! Chaque erreur t\'aide à apprendre. Rejoue !'; }
+  $('endIcon').textContent = icon;
+  $('endName').innerHTML = 'Bravo <b>' + playerName.replace(/</g,'&lt;') + '</b> !';
+  $('endStars').innerHTML = [1,2,3].map(n => '<span>' + (n <= stars ? '⭐' : '☆') + '</span>').join('');
+  $('endScore').textContent = score + ' points';
+  $('endMsg').textContent = good + ' bonnes réponses sur ' + N + '. ' + msg;
+  $('recap').innerHTML = results.map((r,i) => '<span class="pill" style="background:'+(r?'#c9f2e4':'#ffd5d0')+';color:#2d1b4e">'+(i+1)+(r?' ✓':' ✗')+'</span>').join('');
+  show('end');
+  saveResult(good);
+}
+
+/* ---------- Envoi des résultats à l'enseignant(e) ---------- */
+const TEACHER_PIN = '2026';
+const KEY_PREFIX = 'tdm:';
+
+function storageOK(){
+  return typeof window.storage !== 'undefined' && window.storage && typeof window.storage.set === 'function';
+}
+function esc(s){
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function fmtDate(t){
+  return new Date(t).toLocaleString('fr-FR', {day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit'});
+}
+
+function setShare(rec){
+  const txt = 'Train des Maths 🚂 — ' + rec.name + ' : ' + rec.score + ' points (' + rec.good + '/' + rec.total + ' bonnes réponses)';
+  $('wa').href = 'https://wa.me/?text=' + encodeURIComponent(txt);
+}
+
+async function saveResult(good){
+  const st = $('saveStatus');
+  const rec = { name: playerName, score: score, good: good, total: N, t: Date.now() };
+  setShare(rec);
+  if(!storageOK()){
+    st.className = 'status warn';
+    st.textContent = '⚠️ L\'envoi automatique n\'est pas disponible ici. Utilise le bouton WhatsApp ci-dessous pour envoyer ton résultat.';
+    return;
+  }
+  st.className = 'status';
+  st.textContent = '⏳ Envoi de ton résultat…';
+  try{
+    const key = KEY_PREFIX + rec.t + '_' + Math.random().toString(36).slice(2,7);
+    const r = await window.storage.set(key, JSON.stringify(rec), true);
+    if(!r) throw new Error('save failed');
+    st.className = 'status ok';
+    st.textContent = '✅ Ton résultat a été envoyé à ton enseignant(e) !';
+  }catch(e){
+    st.className = 'status warn';
+    st.textContent = '⚠️ Impossible d\'envoyer ton résultat. Utilise le bouton WhatsApp ci-dessous.';
+  }
+}
+
+/* ---------- Espace enseignant ---------- */
+let tRows = [];
+
+function renderResults(recs){
+  const by = {};
+  recs.forEach(r => {
+    if(!r || !r.name) return;
+    const k = String(r.name).trim().toLowerCase();
+    if(!by[k]) by[k] = {name:String(r.name).trim(), best:r, n:0, last:r.t};
+    const o = by[k]; o.n++;
+    if(r.score > o.best.score) o.best = r;
+    if(r.t > o.last) o.last = r.t;
+  });
+  tRows = Object.values(by).sort((a,b) => (b.best.score - a.best.score) || a.name.localeCompare(b.name));
+  if(!tRows.length){
+    $('tInfo').textContent = 'Aucun élève n\'a encore participé.';
+    $('tBody').innerHTML = '';
+    return;
+  }
+  $('tInfo').textContent = tRows.length + ' élève(s) · ' + recs.length + ' participation(s)';
+  let h = '<table class="res"><thead><tr><th>Élève</th><th>Meilleur score</th><th>Bonnes rép.</th><th>Essais</th></tr></thead><tbody>';
+  tRows.forEach(o => {
+    h += '<tr><td class="n">' + esc(o.name) + '<small>' + esc(fmtDate(o.last)) + '</small></td>'
+      + '<td>' + esc(o.best.score) + ' pts</td>'
+      + '<td>' + esc(o.best.good) + ' / ' + esc(o.best.total) + '</td>'
+      + '<td>' + o.n + '</td></tr>';
+  });
+  $('tBody').innerHTML = h + '</tbody></table>';
+}
+
+async function loadResults(){
+  $('tCsv').classList.add('hidden');
+  if(!storageOK()){
+    $('tInfo').textContent = '⚠️ Le stockage partagé n\'est pas disponible dans cette version de la page.';
+    $('tBody').innerHTML = '';
+    return;
+  }
+  $('tInfo').textContent = '⏳ Chargement…';
+  $('tBody').innerHTML = '';
+  try{
+    const l = await window.storage.list(KEY_PREFIX, true);
+    const keys = (l && l.keys) ? l.keys : [];
+    const recs = (await Promise.all(keys.map(async k => {
+      try{ const r = await window.storage.get(k, true); return JSON.parse(r.value); }
+      catch(e){ return null; }
+    }))).filter(Boolean);
+    renderResults(recs);
+  }catch(e){
+    $('tInfo').textContent = '⚠️ Impossible de charger les résultats.';
+  }
+}
+
+function buildCsv(){
+  const lines = ['Prénom;Meilleur score;Bonnes réponses;Essais;Dernière participation'];
+  tRows.forEach(o => lines.push([o.name.replace(/;/g,','), o.best.score, o.best.good + '/' + o.best.total, o.n, fmtDate(o.last)].join(';')));
+  return lines.join('\n');
+}
+
+function tryPin(){
+  if($('pin').value === TEACHER_PIN){
+    $('pin').value = '';
+    $('pinErr').classList.add('hidden');
+    show('teacher');
+    loadResults();
+  } else {
+    $('pinErr').classList.remove('hidden');
+  }
+}
+
+let clearArmed = false, clearTimer;
+async function clearAll(){
+  const btn = $('tClear');
+  if(!clearArmed){
+    clearArmed = true;
+    btn.textContent = '⚠️ Confirmer la suppression';
+    clearTimer = setTimeout(() => { clearArmed = false; btn.textContent = '🗑️ Effacer les résultats'; }, 4000);
+    return;
+  }
+  clearTimeout(clearTimer); clearArmed = false;
+  btn.textContent = '🗑️ Effacer les résultats';
+  if(!storageOK()) return;
+  try{
+    const l = await window.storage.list(KEY_PREFIX, true);
+    const keys = (l && l.keys) ? l.keys : [];
+    await Promise.all(keys.map(k => window.storage.delete(k, true).catch(() => null)));
+  }catch(e){}
+  loadResults();
+}
+
+$('tOpen').addEventListener('click', () => { $('pinRow').classList.toggle('hidden'); $('pin').focus(); });
+$('pinGo').addEventListener('click', tryPin);
+$('pin').addEventListener('keydown', e => { if(e.key === 'Enter') tryPin(); });
+$('tBack').addEventListener('click', () => show('start'));
+$('tRefresh').addEventListener('click', loadResults);
+$('tClear').addEventListener('click', clearAll);
+$('tCopy').addEventListener('click', async () => {
+  const csv = buildCsv();
+  try{
+    await navigator.clipboard.writeText(csv);
+    $('tInfo').textContent = '✅ Résultats copiés. Tu peux les coller dans Excel ou WhatsApp.';
+  }catch(e){
+    $('tCsv').value = csv;
+    $('tCsv').classList.remove('hidden');
+    $('tCsv').select();
+  }
+});
+
+$('go').addEventListener('click', startGame);
+$('name').addEventListener('keydown', e => { if(e.key === 'Enter') startGame(); });
+$('next').addEventListener('click', nextQ);
+$('again').addEventListener('click', () => show('start'));
+$('snd').addEventListener('click', () => {
+  soundOn = !soundOn;
+  $('snd').textContent = soundOn ? '🔊' : '🔇';
+  $('snd').setAttribute('aria-pressed', String(soundOn));
+  $('snd').setAttribute('aria-label', soundOn ? 'Son activé' : 'Son désactivé');
+  if(soundOn){ initAudio(); }
+});
+</script>
+</body>
+</html>
